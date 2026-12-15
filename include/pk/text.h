@@ -22,7 +22,10 @@ enum class Baseline { Top, Middle, Alphabetic, Bottom };
 
 class Font {
 public:
-    explicit Font(const std::string& ttf_path);
+    // mipmaps: for text drawn much smaller than it was baked (through a transform, in perspective):
+    // bake it big (draw at, say, 96 px) and let the GPU shrink it smoothly. padding: pixels between
+    // letters in the atlas (more keeps shrunken letters from picking up their neighbours' edges).
+    explicit Font(const std::string& ttf_path, bool mipmaps = false, int padding = 1);
     ~Font();
     bool ok() const { return !data_.empty(); }
 
@@ -37,6 +40,8 @@ private:
     struct Size;
     Size& size(float px);
     std::vector<unsigned char> data_;
+    bool mipmaps_ = false;
+    int padding_ = 1;
     std::map<int, std::unique_ptr<Size>> sizes_;
     void* info_ = nullptr;
 };

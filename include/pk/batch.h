@@ -26,8 +26,9 @@ struct Texture {
     Texture(Texture&& o) noexcept { *this = static_cast<Texture&&>(o); }
     Texture& operator=(Texture&& o) noexcept;
     ~Texture();
-    // RGBA8 pixels, w * h * 4 bytes, top row first. nearest = blocky pixel-art scaling.
-    static Texture from_rgba(const uint8_t* rgba, int w, int h, bool nearest = false);
+    // RGBA8 pixels, w * h * 4 bytes, top row first. nearest = blocky pixel-art scaling; mipmaps =
+    // smaller copies too, so the picture stays smooth when drawn much smaller (text in perspective).
+    static Texture from_rgba(const uint8_t* rgba, int w, int h, bool nearest = false, bool mipmaps = false);
     static Texture from_png(const std::string& path, bool nearest = false);   // empty (id 0) if it fails
 };
 

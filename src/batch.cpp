@@ -25,7 +25,7 @@ Texture::~Texture() {
     if (id && glDeleteTextures) glDeleteTextures(1, &id);
 }
 
-Texture Texture::from_rgba(const uint8_t* rgba, int w, int h, bool nearest) {
+Texture Texture::from_rgba(const uint8_t* rgba, int w, int h, bool nearest, bool mipmaps) {
     Texture t;
     t.w = w;
     t.h = h;
@@ -34,7 +34,8 @@ Texture Texture::from_rgba(const uint8_t* rgba, int w, int h, bool nearest) {
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
     GLint f = nearest ? GL_NEAREST : GL_LINEAR;
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f);
+    if (mipmaps && rgba) glGenerateMipmap(GL_TEXTURE_2D);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, mipmaps && rgba ? GL_LINEAR_MIPMAP_LINEAR : f);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);

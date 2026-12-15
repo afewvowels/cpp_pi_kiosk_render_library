@@ -44,6 +44,7 @@
     X(glFramebufferTexture2D, PFNGLFRAMEBUFFERTEXTURE2DPROC)                      \
     X(glGenBuffers, PFNGLGENBUFFERSPROC)                                          \
     X(glGenFramebuffers, PFNGLGENFRAMEBUFFERSPROC)                                \
+    X(glGenerateMipmap, PFNGLGENERATEMIPMAPPROC)                                  \
     X(glGenRenderbuffers, PFNGLGENRENDERBUFFERSPROC)                              \
     X(glGenTextures, PFNGLGENTEXTURESPROC)                                        \
     X(glGenVertexArrays, PFNGLGENVERTEXARRAYSPROC)                                \

@@ -1,5 +1,6 @@
 #include "pk/text.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
@@ -50,7 +51,7 @@ struct Font::Size {
     }
 };
 
-Font::Font(const std::string& path) {
+Font::Font(const std::string& path, bool mipmaps, int padding) : mipmaps_(mipmaps), padding_(std::max(1, padding)) {
     std::ifstream f(path, std::ios::binary);
     if (!f) {
         std::fprintf(stderr, "pk: can't open font %s\n", path.c_str());
@@ -83,13 +84,14 @@ Font::Size& Font::size(float px) {
     s->descent = -d * s->scale;
     // atlas big enough for ~240 glyphs at this size (with 2x horizontal oversampling)
     int side = 128;
-    while ((float)side * side < real * real * 2.2f * 260) side *= 2;
+    float cell = real + 2.0f * padding_;
+    while ((float)side * side < cell * cell * 2.2f * 260) side *= 2;
     std::vector<unsigned char> alpha((size_t)side * side);
     s->ascii.resize(224);
     s->extra.resize(std::size(EXTRA));
     for (int attempt = 0; attempt < 3; attempt++) {
         stbtt_pack_context pc;
-        stbtt_PackBegin(&pc, alpha.data(), side, side, 0, 1, nullptr);
+        stbtt_PackBegin(&pc, alpha.data(), side, side, 0, padding_, nullptr);
         stbtt_PackSetOversampling(&pc, real < 40 ? 2 : 1, 1);
         stbtt_pack_range ranges[2] = {};
         ranges[0].font_size = real;
@@ -111,7 +113,7 @@ Font::Size& Font::size(float px) {
         rgba[i * 4 + 0] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = 255;
         rgba[i * 4 + 3] = alpha[i];
     }
-    s->tex = Texture::from_rgba(rgba.data(), side, side);
+    s->tex = Texture::from_rgba(rgba.data(), side, side, false, mipmaps_);
     auto& ref = *s;
     sizes_[key] = std::move(s);
     return ref;
